@@ -1,5 +1,5 @@
 "use strict";
-const crypto = require("crypto");
+((root) => {
 const COLLECTIONS = [
   "universities",
   "professors",
@@ -52,7 +52,17 @@ function valid(data) {
       throw Error("Invalid records in " + k);
   }
 }
-const newId = () => crypto.randomUUID();
+function newId() {
+  if (root.crypto.randomUUID) return root.crypto.randomUUID();
+  const bytes = root.crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+  return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join("-");
+}
+function emptyDatabase() {
+  return { ...Object.fromEntries(COLLECTIONS.map((key) => [key, []])), settings: {} };
+}
 function merge(current, incoming) {
   valid(incoming);
   const output = structuredClone(current),
@@ -143,4 +153,7 @@ function merge(current, incoming) {
     },
   };
 }
-module.exports = { merge, valid, COLLECTIONS };
+const api = { merge, valid, COLLECTIONS, emptyDatabase, newId };
+if (typeof module !== "undefined" && module.exports) module.exports = api;
+else root.ApplyPilotData = api;
+})(globalThis);

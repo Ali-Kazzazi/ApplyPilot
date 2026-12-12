@@ -6,14 +6,16 @@
   "scripts": {
     "start": "electron .",
     "dev": "electron .",
-    "test": "node --test history.test.js",
+    "test": "node --test history.test.js workspace.test.js",
     "build": "electron-builder --win",
+    "build:web": "node web.js build",
+    "start:web": "node web.js serve",
     "build:portable": "electron-builder --win portable",
     "build:installer": "electron-builder --win nsis"
   },
   "devDependencies": {
     "electron": "^44.9.0",
-    "electron-builder": "^26.18.0"
+    "electron-builder": "^25.1.8"
   },
   "build": {
     "appId": "com.applypilot.desktop",
@@ -22,9 +24,17 @@
       "output": "dist"
     },
     "files": [
-      "**/*",
-      "!dist/**",
-      "!*.zip"
+      "main.js",
+      "preload.js",
+      "preview-preload.js",
+      "index.html",
+      "style.css",
+      "renderer.js",
+      "workspace.js",
+      "history.js",
+      "merge.js",
+      "letter-preview.*",
+      "assets/**"
     ],
     "win": {
       "icon": "assets/icon.ico",

@@ -1,19 +1,10 @@
 const { app, BrowserWindow, ipcMain, dialog, shell } = require("electron");
 const fs = require("fs");
 const path = require("path");
-const { merge } = require("./merge");
+const { merge, emptyDatabase: empty } = require("./merge");
 const windowIcon = path.join(__dirname, "assets", "icon.png");
 let pendingMerge = null;
 let win;
-const empty = () => ({
-  universities: [],
-  professors: [],
-  positions: [],
-  letters: [],
-  events: [],
-  tasks: [],
-  settings: {},
-});
 const dbPath = () => path.join(app.getPath("userData"), "applypilot.json");
 function load() {
   try {

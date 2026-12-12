@@ -4,52 +4,65 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>ApplyPilot</title>
+    <meta name="theme-color" content="#0c514b" />
+    <title>ApplyPilot · Your application workspace</title>
     <link rel="stylesheet" href="style.css" />
 </head>
 
 <body>
+    <a class="skip-link" href="#content">Skip to workspace</a>
     <div class="app">
-        <aside>
+        <aside id="sidebar" aria-label="Workspace navigation">
             <div class="brand">
-                <div class="brand-icon">✦</div>
-                <div>ApplyPilot<small>APPLICATION WORKSPACE</small></div>
+                <div class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m21 3-7 18-4-7-7-4 18-7Z"/><path d="m10 14 5-5"/></svg></div>
+                <div>ApplyPilot<small>YOUR NEXT CHAPTER</small></div>
+                <button class="close mobile-only" id="closeNav" aria-label="Close navigation">×</button>
             </div>
-            <nav id="nav"></nav>
+            <nav id="nav" aria-label="Main navigation"></nav>
             <div class="aside-bottom">
                 <div class="aside-tip">
-                    🎓 <b>Your next chapter starts here.</b>
-                    <p>
-                        Track every opportunity, conversation and deadline in one place.
-                    </p>
+                    <span class="tip-label">ONE STEP AT A TIME</span><b>Big plans. Small steps.</b>
+                    <p>Your next opportunity starts with the next thing you do.</p>
+                    <button class="link" data-page="tasks">See your tasks <span aria-hidden="true">↗</span></button>
                 </div>
-                <button class="side-setting" data-page="settings">
-                    ⚙ &nbsp; Settings & backup
+                <button class="side-setting" data-page="settings" aria-label="Settings &amp; backup" title="Settings &amp; backup">
+                    <span id="settingsIcon" aria-hidden="true"></span><span class="label">Settings &amp; backup</span>
                 </button>
+                <div class="storage-status"><span aria-hidden="true"></span>Local workspace · Private by default</div>
             </div>
         </aside>
+        <div class="workspace">
+            <div class="topbar">
+                <button class="btn icon-btn mobile-only" id="menuToggle" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">☰</button>
+                <div class="eyebrow" id="breadcrumb">WORKSPACE / OVERVIEW</div>
+                <form class="workspace-search" id="searchForm" role="search"><label for="globalSearch" class="sr-only">Search all records</label><span id="searchIcon" aria-hidden="true"></span><input id="globalSearch" type="search" placeholder="Search your workspace…" autocomplete="off" /><button type="submit" aria-label="Search workspace" title="Search workspace">↵</button><kbd title="Keyboard shortcut">Ctrl K</kbd></form>
+                <div class="workspace-avatar" aria-label="Personal workspace">AP</div>
+            </div>
         <main>
-            <header>
+            <header class="page-header">
                 <div>
-                    <div class="eyebrow" id="breadcrumb">WORKSPACE / OVERVIEW</div>
-                    <h1 id="title">Good to see you 👋</h1>
+                    <h1 id="title">Your next chapter.</h1>
                     <p id="subtitle">
                         Here's where your academic journey stands today.
                     </p>
                 </div>
                 <div class="head-actions">
-                    <input id="globalSearch" placeholder="⌕  Search anything..." aria-label="Search" /><button
+                    <time id="workspaceDate"></time><button
                         class="btn primary" id="quickAdd">
                         ＋ &nbsp; Quick add
                     </button>
                 </div>
             </header>
-            <section id="content"></section>
+            <section id="content" tabindex="-1" aria-label="Workspace content"></section>
+            <footer class="workspace-footer"><span>Made for the journey ahead.</span><span>ApplyPilot <span id="footerVersion"></span></span></footer>
         </main>
+        </div>
     </div>
     <div id="modalRoot"></div>
-    <div id="toast" role="status"></div>
+    <div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
     <script src="history.js"></script>
+    <script src="merge.js"></script>
+    <script src="workspace.js"></script>
     <script src="renderer.js"></script>
 </body>
 

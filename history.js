@@ -24,7 +24,9 @@
                     id: record.id,
                     professorId,
                     professorName: professor?.name || (professorId ? "Unknown professor" : "No professor linked"),
+                    positionId: position?.id || "",
                     positionTitle: position?.title || "",
+                    universityId: university?.id || "",
                     universityName: university?.name || "",
                     date: recordedDate(kind === "professors" ? record.lastContact
                         : kind === "letters" ? record.sentDate : record.date),
