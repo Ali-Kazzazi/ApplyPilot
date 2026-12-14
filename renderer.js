@@ -127,7 +127,7 @@ const meta = {
         singular: "Event",
         fields: [
             ["title", "Event title", "text", 1],
-            ["date", "Date", "date", 1],
+            ["date", "Date", "date", 1, true],
             ["time", "Time", "time"],
             [
                 "type",
@@ -628,6 +628,8 @@ function cell(kind, key, record) {
     return recordButton(kind, record.id, content);
 }
 function calendar() {
+    // Keep historical application deadlines in the calendar as well as current reminders.
+    const agenda = ApplyPilotWorkspace.agenda(db, { includeInactivePositions: true });
     let first = new Date(year, month, 1),
         start = first.getDay(),
         days = new Date(year, month + 1, 0).getDate(),
@@ -636,16 +638,10 @@ function calendar() {
         let n = i - start + 1,
             dt = new Date(year, month, n),
             iso = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
-        let ev = [
-            ...db.events.filter((x) => x.date === iso).map((x) => ({ ...x, _kind: "events" })),
-            ...db.positions
-                .filter((x) => x.deadline === iso)
-                .map((x) => ({ title: "Deadline: " + x.title, id: x.id, _kind: "positions" })),
-            ...db.tasks
-                .filter((x) => x.due === iso && !x.done)
-                .map((x) => ({ title: "Task: " + x.title, id: x.id, _kind: "tasks" })),
-        ];
-        const entries = ev.map((x) => `<button type="button" class="calendar-record" data-record="${x._kind}" data-id="${esc(x.id)}" title="${esc(x.title)}">${esc(x.title)}</button>`);
+        const entries = agenda.filter(x => x.when === iso).map(x => {
+            const title = (x.kind === "positions" ? "Deadline: " : x.kind === "tasks" ? "Task: " : "") + x.title;
+            return `<button type="button" class="calendar-record" data-record="${x.kind}" data-id="${esc(x.id)}" title="${esc(title)}">${esc(title)}</button>`;
+        });
         all.push(`<div class="day ${n < 1 || n > days ? "dim" : ""} ${iso === today() ? "today" : ""}">
             <button class="day-number" data-day="${iso}" aria-label="Add event for ${iso}">${dt.getDate()}</button>
             ${entries.slice(0, 3).join("")}
@@ -774,7 +770,7 @@ function previewLetter(record) {
 }
 
 function fieldHtml(f, val) {
-    let [key, name, type = "text", full] = f,
+    let [key, name, type = "text", full, required = key === "name" || key === "title"] = f,
         v = val ?? "",
         attrs = `name="${key}" id="f_${key}"`,
         input = "";
@@ -796,8 +792,7 @@ function fieldHtml(f, val) {
     else if (type === "checkbox")
         input = `<input ${attrs} type="checkbox" ${v ? "checked" : ""}>`;
     else
-        input = `<input ${attrs} type="${type}" value="${esc(v)}" ${key === "name" || key === "title" ? "required" : ""}>`;
-    const required = key === "name" || key === "title";
+        input = `<input ${attrs} type="${type}" value="${esc(v)}" ${required ? "required" : ""}>`;
     return `<div class="field ${full ? "full" : ""}"><label for="${type === "rich" ? "richEditor" : "f_" + key}">${esc(name)}${required ? ' <span class="required" aria-hidden="true">*</span>' : ""}</label>${input}</div>`;
 }
 function modal(k, id = null, preset = {}) {

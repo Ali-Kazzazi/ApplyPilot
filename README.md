@@ -1,4 +1,4 @@
-# ApplyPilot 2.0.0 — University application workspace
+# ApplyPilot 2.1.1 — University application workspace
 
 An offline-first desktop and web application for managing Master's and PhD admissions.
 
@@ -11,7 +11,7 @@ npm install
 npm start
 ```
 
-In the app, open **Settings & backup → Privacy & storage**. The footer displays **ApplyPilot 2.0.0** using the version reported by Electron.
+In the app, open **Settings & backup → Privacy & storage**. The footer displays **ApplyPilot 2.1.1** using the version reported by Electron.
 
 If a previously built Windows installer or portable executable still shows **ApplyPilot 1.0** in that footer, use `npm start` to see the updated label. Windows builds need to be rebuilt from the current source to pick up the fix.
 
@@ -52,7 +52,8 @@ Open [http://localhost:8080](http://localhost:8080). The container serves the we
 - Open a populated `mailto:` draft in your default email app (does not send or confirm delivery)
 - Email correspondence log with follow-up dates
 - Activity history timeline for professors, letters and emails, with professor, record type, date range and text filters. Open it from the sidebar or a professor's History button. Dates come from existing records; undated records appear last and are excluded by date filters. This is a view of current records, not a log of edits.
-- Monthly calendar, task list and in-app desktop notifications for items **due today while the app is running**
+- Monthly calendar with events, deadlines, tasks and follow-ups from professors, letters and email logs; event dates are required
+- Task list and in-app desktop notifications for items **due today while the app is running**
 - Position-specific application document checklists and completion tracking
 - Local file attachments copied to the Electron user-data directory; open files from the Documents page
 - Side-by-side university comparison and basic application analytics
@@ -68,7 +69,7 @@ To transfer records between Electron and web, export a JSON backup from **Settin
 
 The [interface design system](design-system/applypilot/MASTER.md) records the UI UX Pro Max guidance applied to this Electron/vanilla JavaScript app. Semantic theme tokens live in `style.css`; the interface uses a light theme and does not download fonts. `workspace.js` derives reminders and search results without changing records.
 
-Run `npm test` for the activity-history and workspace projection tests. Use `npm run build:web` after interface changes; the static preview server must be restarted to serve the new build. Rebuild the Windows installer or portable package to update an existing executable.
+Run `npm test` for the activity-history and workspace projection tests. Run `npm run test:ui` for calendar creation/editing, follow-ups, cross-page checks and persistence after reload in a hidden Electron window with isolated test data (requires the installed Electron binary). This also rebuilds the web app. Use `npm run build:web` after interface changes; the static preview server must be restarted to serve the new build. Rebuild the Windows installer or portable package to update an existing executable.
 
 ## Limitations
 

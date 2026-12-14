@@ -27,6 +27,26 @@ test("agenda omits completed applications and handles missing collections and un
     assert.deepEqual(agenda({ positions, tasks: [{ title: "Undated" }], events: [{ date: "invalid" }] }), []);
 });
 
+test("calendar agenda includes historical deadlines without changing dashboard reminders", () => {
+    const positions = ["Interested", "Preparing", "Applied", "Interview", "Offer", "Rejected", "Withdrawn"].map(status => ({ id: status, title: status, status, deadline: "2026-12-01" }));
+    const db = { positions, tasks: [{ id: "done", title: "Done", due: "2026-12-01", done: true }], correspondence: [{ id: "email", subject: "Funding", nextFollowUp: "2026-12-01" }] };
+    const before = structuredClone(db);
+    assert.equal(agenda(db, { includeInactivePositions: true }).length, 8);
+    assert.deepEqual(agenda(db).map(x => x.id).sort(), ["Interested", "Preparing", "email"]);
+    assert.deepEqual(db, before);
+});
+
+test("follow-up changes and removals are reflected without stale or duplicate events", () => {
+    const email = { id: "email", subject: "Funding", date: "2026-12-01", nextFollowUp: "2026-12-15" };
+    const db = { correspondence: [email] };
+    assert.deepEqual(agenda(db).map(x => [x.kind, x.id, x.when]), [["correspondence", "email", "2026-12-15"]]);
+    email.nextFollowUp = "2027-01-02";
+    assert.equal(agenda(db)[0].when, "2027-01-02");
+    email.nextFollowUp = "";
+    assert.deepEqual(agenda(db), []);
+    assert.equal(db.events, undefined, "follow-ups must not create standalone event records");
+});
+
 test("workspace search finds different collections and linked university names with all query words", () => {
     const db = {
         universities: [{ id: "u1", name: "Example University", country: "Canada" }],

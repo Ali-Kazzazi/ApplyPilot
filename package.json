@@ -1,12 +1,13 @@
 {
   "name": "applypilot",
-  "version": "2.0.0",
+  "version": "2.1.1",
   "description": "Offline university application tracker",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
     "dev": "electron .",
     "test": "node --test history.test.js workspace.test.js",
+    "test:ui": "node --test ui.test.js",
     "build": "electron-builder --win",
     "build:web": "node web.js build",
     "start:web": "node web.js serve",

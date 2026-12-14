@@ -7,7 +7,7 @@
     function localDate(date = new Date()) {
         return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
     }
-    function agenda(db) {
+    function agenda(db, { includeInactivePositions = false } = {}) {
         const rows = [];
         const add = (kind, records, field, type, prefix = "") => {
             for (const record of records || []) {
@@ -17,7 +17,7 @@
             }
         };
         add("events", db.events, "date");
-        add("positions", (db.positions || []).filter(x => !["Applied", "Interview", "Offer", "Rejected", "Withdrawn"].includes(x.status)), "deadline", "Deadline");
+        add("positions", (db.positions || []).filter(x => includeInactivePositions || !["Applied", "Interview", "Offer", "Rejected", "Withdrawn"].includes(x.status)), "deadline", "Deadline");
         add("tasks", (db.tasks || []).filter(x => !x.done), "due", "Task");
         add("professors", db.professors, "followUp", "Follow-up", "Follow up: ");
         add("letters", db.letters, "followUp", "Follow-up", "Letter follow-up: ");
