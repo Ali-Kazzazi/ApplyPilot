@@ -1,4 +1,4 @@
-# ApplyPilot 2.1.1 — University application workspace
+# ApplyPilot 2.2.0 — University application workspace
 
 An offline-first desktop and web application for managing Master's and PhD admissions.
 
@@ -11,9 +11,7 @@ npm install
 npm start
 ```
 
-In the app, open **Settings & backup → Privacy & storage**. The footer displays **ApplyPilot 2.1.1** using the version reported by Electron.
-
-If a previously built Windows installer or portable executable still shows **ApplyPilot 1.0** in that footer, use `npm start` to see the updated label. Windows builds need to be rebuilt from the current source to pick up the fix.
+The workspace footer and **Settings & backup → Privacy & storage** display **ApplyPilot 2.2.0**. Both the desktop and web builds use the version in `package.json`.
 
 ## Build and run
 
@@ -67,7 +65,9 @@ To transfer records between Electron and web, export a JSON backup from **Settin
 
 ## Interface development
 
-The [interface design system](design-system/applypilot/MASTER.md) records the UI UX Pro Max guidance applied to this Electron/vanilla JavaScript app. Semantic theme tokens live in `style.css`; the interface uses a light theme and does not download fonts. `workspace.js` derives reminders and search results without changing records.
+Open **Settings & backup → Theme** to choose Classic (default), Solarized Light, Gruvbox, Nord, Dracula or Cyberpunk. Changes apply immediately. Each browser or desktop profile stores its own choice locally, separate from JSON backups.
+
+The [interface design system](design-system/applypilot/MASTER.md) records the UI UX Pro Max guidance applied to this Electron/vanilla JavaScript app. Semantic theme tokens live in `style.css`. The interface uses local fonts. `workspace.js` derives reminders and search results without changing records.
 
 Run `npm test` for the activity-history and workspace projection tests. Run `npm run test:ui` for calendar creation/editing, follow-ups, cross-page checks and persistence after reload in a hidden Electron window with isolated test data (requires the installed Electron binary). This also rebuilds the web app. Use `npm run build:web` after interface changes; the static preview server must be restarted to serve the new build. Rebuild the Windows installer or portable package to update an existing executable.
 

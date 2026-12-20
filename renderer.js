@@ -265,7 +265,7 @@ function render() {
             "Application pipeline",
             "See every opportunity from discovery to decision.",
         ],
-        settings: ["Settings & backup", "A little housekeeping for your application workspace."],
+        settings: ["Settings & backup", "Choose a theme and manage your workspace data."],
         search: ["Search your workspace", `Results for “${filter}” across all your records.`],
         history: ["Activity history", "Follow professor contacts, letters and emails in one timeline."],
     };
@@ -675,7 +675,20 @@ function settings() {
     const storage = web
         ? "This browser stores your records and attachments for this site. Export a JSON backup before clearing site data or moving to another browser."
         : "Your records are stored locally in a JSON file in your computer's application data folder. Export a backup any time.";
-    return `<div class="grid two"><div class="card"><h2>Backup your data</h2><p class="muted">${storage}</p><button class="btn primary" id="export">Export JSON backup</button> <button class="btn" id="import">Import JSON backup</button> <button class="btn primary" id="mergeJson">Merge JSON files</button><p class="muted small">Import replaces existing data. Merge adds new records, skips matching records, and preserves your current settings. A database backup is created automatically before saving.</p></div><div class="card"><h2>Privacy & storage</h2><p>Your name for letter templates</p><input id="yourName" placeholder="Full name" value="${esc(db.settings?.yourName || "")}"><button class="btn" id="saveYourName">Save name</button><p class="muted">Your application data stays on this device.</p><p class="muted small">ApplyPilot ${esc(appVersion)} · ${web ? "Web · IndexedDB" : "Electron + JavaScript · JSON"}</p></div></div>`;
+    const themes = ApplyPilotThemes.options.map(([id, name]) => `
+        <label class="theme-option">
+            <span class="theme-preview" data-theme="${id}" aria-hidden="true">
+                <span class="preview-nav"></span><span class="preview-banner"></span>
+                <span class="preview-stat"></span><span class="preview-stat"></span><span class="preview-stat"></span>
+            </span>
+            <span class="theme-label">${name}<input type="radio" name="theme" value="${id}" ${document.documentElement.dataset.theme === id ? "checked" : ""}></span>
+        </label>`).join("");
+    return `<section class="card appearance" aria-labelledby="themeTitle">
+        <h2 id="themeTitle">Theme</h2>
+        <p class="muted small">Changes apply immediately and are saved on this device.</p>
+        <div class="theme-options" role="radiogroup" aria-labelledby="themeTitle">${themes}</div>
+    </section>
+    <div class="grid two"><div class="card"><h2>Backup your data</h2><p class="muted">${storage}</p><button class="btn primary" id="export">Export JSON backup</button> <button class="btn" id="import">Import JSON backup</button> <button class="btn primary" id="mergeJson">Merge JSON files</button><p class="muted small">Import replaces existing data. Merge adds new records, skips matching records, and preserves your current settings. A database backup is created automatically before saving.</p></div><div class="card"><h2>Privacy & storage</h2><p>Your name for letter templates</p><input id="yourName" placeholder="Full name" value="${esc(db.settings?.yourName || "")}"><button class="btn" id="saveYourName">Save name</button><p class="muted">Your application data stays on this device.</p><p class="muted small">ApplyPilot ${esc(appVersion)} · ${web ? "Web · IndexedDB" : "Electron + JavaScript · JSON"}</p></div></div>`;
 }
 let detailTrail = [];
 let detailOpener;
@@ -1046,6 +1059,12 @@ function attachActions() {
     if (page === "documents") attachDocumentActions();
     if (page === "checklists") attachChecklistActions();
     if (page === "comparison") attachComparisonActions();
+    if (page === "settings") {
+        $(".theme-options").onchange = event => {
+            if (!ApplyPilotThemes.select(event.target.value))
+                toast("Theme applied for this session only. Local storage is unavailable.");
+        };
+    }
     if ($("#saveYourName"))
         $("#saveYourName").onclick = async () => {
             const previous = db.settings;

@@ -1,13 +1,13 @@
-# ApplyPilot v2 Demo Data
+# ApplyPilot 2.2.0 Demo Data
 
-This demo JSON uses the **exact data collections and field names** used by the v2 application's renderer/main process.
+This demo JSON uses the **exact data collections and field names** used by ApplyPilot 2.2.0.
 
 Contents: **20 named Canadian universities**, **60 entirely fictional demo professors**, **35 fictional positions**, **93 letters**, **129 correspondence logs**, **16 calendar events**, **24 tasks**, **12 document metadata records**, and **45 checklist entries**.
 
 **Important:** The university names are real, but the professor names/associations, positions, rankings, research assignments, correspondence, and deadlines are **synthetic**, not verified. Do not email, apply, or rely on this as actual academic information. Emails and university websites are deliberately left blank.
 
 ## Import
-1. Run ApplyPilot v2.
+1. Run ApplyPilot 2.2.0.
 2. Click Settings & backup (gear button in sidebar).
 3. Click **Export JSON backup** first if you have existing records.
 4. Click **Import JSON backup**, select `ApplyPilot_Demo_Database.json`, and confirm replacing the existing database.

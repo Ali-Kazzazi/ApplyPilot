@@ -8,9 +8,9 @@ This revision used [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro
 
 ## Implementation
 
-- `style.css` defines the shared semantic color and font tokens in `:root`. Reuse these tokens for new screens. The only theme is light mode.
+- `style.css` defines shared semantic tokens in `:root` and palette overrides in `[data-theme]`. Reuse these tokens for new screens. `themes.js` restores the local theme before the workspace loads. The Settings previews use the same palettes.
 - System fonts keep the entire interface usable offline with no font downloads. Body text uses Segoe UI with platform sans-serif fallbacks.
-- Primary text `#203b37`, secondary text `#60736e`, action `#087568`, background `#f6f8f7`, surface `#ffffff`, hero `#0c514b`. White button labels are paired with dark teal. Status badges use text as well as color.
+- Classic uses primary text `#203b37`, secondary text `#60736e`, action `#087568`, background `#f6f8f7`, surface `#ffffff` and hero `#0c514b`. Use `--banner-ink` for strong text on the hero across themes. Status badges use text as well as color.
 - Cards use a 16px radius; controls use 7–8px. Typical spacing is 8, 12, 16, 20, 24 and 32px. Keep shadows for overlays.
 - `renderer.js` owns one outlined SVG icon helper. Decorative icons are hidden from assistive technology. Do not use emoji for navigation or system controls.
 - Preserve existing collections and persistence APIs. `workspace.js` contains pure agenda, local-date and cross-collection search projections.

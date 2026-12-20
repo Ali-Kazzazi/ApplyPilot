@@ -10,7 +10,7 @@ const types = {
     ".css": "text/css; charset=utf-8",
     ".js": "text/javascript; charset=utf-8",
 };
-const files = ["index.html", "style.css", "history.js", "merge.js", "workspace.js", "web-api.js", "renderer.js", "letter-preview.css"];
+const files = ["index.html", "style.css", "themes.js", "history.js", "merge.js", "workspace.js", "web-api.js", "renderer.js", "letter-preview.css"];
 
 async function build() {
     const { version } = require("./package.json");

@@ -1,6 +1,6 @@
 {
   "name": "applypilot",
-  "version": "2.1.1",
+  "version": "2.2.0",
   "description": "Offline university application tracker",
   "main": "main.js",
   "scripts": {
@@ -30,6 +30,7 @@
       "preview-preload.js",
       "index.html",
       "style.css",
+      "themes.js",
       "renderer.js",
       "workspace.js",
       "history.js",

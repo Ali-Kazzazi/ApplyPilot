@@ -19,7 +19,8 @@ async function main() {
             if (event.level === "error" || event.level === 3) errors.push(event.message);
         });
         await win.loadFile(path.join(__dirname, "..", "dist", "web", "index.html"));
-        const result = await win.webContents.executeJavaScript(`(${runChecks.toString()})()`);
+        const { version } = require("../package.json");
+        const result = await win.webContents.executeJavaScript(`(${runChecks.toString()})(${JSON.stringify(version)})`);
         await win.loadFile(path.join(__dirname, "..", "dist", "web", "index.html"));
         await win.webContents.executeJavaScript(`(${checkReload.toString()})()`);
         assert.deepEqual(errors, [], "no browser console errors");
@@ -38,6 +39,9 @@ async function checkReload() {
         await new Promise(resolve => setTimeout(resolve, 10));
     }
     const data = await window.api.load();
+    if (document.documentElement.dataset.theme !== "cyberpunk") {
+        throw new Error("theme did not persist after reload");
+    }
     const email = data.correspondence.find(x => x.id === sessionStorage.getItem("ui-email"));
     const event = data.events.find(x => x.id === sessionStorage.getItem("ui-event"));
     if (!email || email.nextFollowUp !== "" || !event || !data.tasks[0].done || !data.checklistItems[0].done) {
@@ -51,7 +55,7 @@ async function checkReload() {
     }
 }
 
-async function runChecks() {
+async function runChecks(version) {
     const checks = [];
     const $ = selector => document.querySelector(selector);
     const expect = (condition, message) => { if (!condition) throw new Error(message); };
@@ -68,6 +72,30 @@ async function runChecks() {
         $(selector).click();
     };
     const navigate = kind => click('#sidebar [data-page="' + kind + '"]');
+    navigate("settings");
+    expect($("#footerVersion").textContent === version, "footer version must match package.json");
+    expect($("#content").textContent.includes("ApplyPilot " + version + " ·"), "settings must show the release version");
+    checks.push("footer and settings version " + version);
+    expect($('input[name="theme"]:checked').value === "classic", "classic is the default theme");
+    $("#yourName").value = "Unsaved name";
+    const backgrounds = new Set();
+    for (const id of ["solarized", "nord", "dracula", "classic", "gruvbox", "cyberpunk"]) {
+        click('input[name="theme"][value="' + id + '"]');
+        const root = document.documentElement;
+        const style = getComputedStyle(root);
+        expect(root.dataset.theme === id, "theme not applied: " + id);
+        expect(style.backgroundColor === getComputedStyle($('.theme-preview[data-theme="' + id + '"]')).backgroundColor,
+            "preview does not match applied theme: " + id);
+        expect(style.colorScheme === (["classic", "solarized"].includes(id) ? "light" : "dark"), "wrong control theme: " + id);
+        backgrounds.add(style.backgroundColor);
+    }
+    expect(backgrounds.size === 6, "each theme has a distinct background");
+    expect($("#yourName").value === "Unsaved name", "switching themes must preserve unsaved input");
+    navigate("dashboard");
+    navigate("settings");
+    expect($('input[name="theme"]:checked').value === "cyberpunk", "theme selection lost after navigation");
+    navigate("dashboard");
+    checks.push("theme previews, live selection and navigation");
     const fill = values => {
         for (const [field, value] of Object.entries(values)) {
             const input = $("#f_" + field);
