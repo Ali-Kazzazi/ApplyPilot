@@ -1,5 +1,6 @@
 "use strict";
 ((root) => {
+const Sheets = typeof module !== "undefined" && module.exports ? require("./sheets") : root.ApplyPilotSheets;
 const COLLECTIONS = [
   "universities",
   "professors",
@@ -10,6 +11,7 @@ const COLLECTIONS = [
   "correspondence",
   "documents",
   "checklistItems",
+  "sheets",
 ];
 const REFS = {
   professors: { universityId: "universities" },
@@ -51,6 +53,7 @@ function valid(data) {
     )
       throw Error("Invalid records in " + k);
   }
+  Sheets.validate(data.sheets || []);
 }
 function newId() {
   if (root.crypto.randomUUID) return root.crypto.randomUUID();
@@ -133,6 +136,7 @@ function merge(current, incoming) {
       occupied.add(id);
       if (old) idMap.set(old, id);
       const copy = structuredClone(record);
+      if (k === "sheets") copy.name = Sheets.uniqueName(dest, copy.name);
       copy.id = id;
       for (const [field, collection] of Object.entries(REFS[k] || {})) {
         const ref = cleanId(copy[field]);

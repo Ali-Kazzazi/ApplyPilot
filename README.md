@@ -1,4 +1,4 @@
-# ApplyPilot 2.2.0 — University application workspace
+# ApplyPilot 2.3.0 — University application workspace
 
 An offline-first desktop and web application for managing Master's and PhD admissions.
 
@@ -11,7 +11,7 @@ npm install
 npm start
 ```
 
-The workspace footer and **Settings & backup → Privacy & storage** display **ApplyPilot 2.2.0**. Both the desktop and web builds use the version in `package.json`.
+The workspace footer and **Settings & backup → Privacy & storage** display **ApplyPilot 2.3.0**. Both the desktop and web builds use the version in `package.json`.
 
 ## Build and run
 
@@ -57,6 +57,14 @@ Open [http://localhost:8080](http://localhost:8080). The container serves the we
 - Side-by-side university comparison and basic application analytics
 - Search, JSON data import/export, atomic writes and `.bak` database backup
 
+## Sheets
+
+Open **Workspace → Sheets → New sheet**. Type to replace a value or double-click to edit. Use the arrow keys, Tab and Enter to move. Drag or Shift-click to select a range. Copy and paste tables as tab-separated text, including from Excel. Values are plain text. Formulas are not evaluated. Each grid supports up to 50,000 cells, 10,000 rows and 256 columns.
+
+- **Merge cells** displays the top-left value. The other values stay in the database and reappear after **Unmerge**.
+- **Merge sheets** copies the selected sheets in tab order into a new sheet. Stack rows or place columns side by side. Headers, internal gaps and merged ranges are retained. Empty trailing space is omitted between sheets.
+- Changes save automatically. Wait for **Saved** before closing. JSON backups include sheets. Merging backups skips existing IDs and adds a suffix to conflicting names. Older backups can omit the sheets collection.
+
 ## Storage and backups
 
 Electron stores records in its userData directory (`applypilot.json`) and attachments in the adjacent `attachments/` folder. The web app stores both in IndexedDB. The browser profile, hostname and port determine which workspace you see. Clearing site data removes that workspace, and devices and browsers each have their own copy.
@@ -69,7 +77,7 @@ Open **Settings & backup → Theme** to choose Classic (default), Solarized Ligh
 
 The [interface design system](design-system/applypilot/MASTER.md) records the UI UX Pro Max guidance applied to this Electron/vanilla JavaScript app. Semantic theme tokens live in `style.css`. The interface uses local fonts. `workspace.js` derives reminders and search results without changing records.
 
-Run `npm test` for the activity-history and workspace projection tests. Run `npm run test:ui` for calendar creation/editing, follow-ups, cross-page checks and persistence after reload in a hidden Electron window with isolated test data (requires the installed Electron binary). This also rebuilds the web app. Use `npm run build:web` after interface changes; the static preview server must be restarted to serve the new build. Rebuild the Windows installer or portable package to update an existing executable.
+Run `npm test` for the activity-history, sheet and workspace projection tests. Run `npm run test:ui` for calendar creation/editing, follow-ups, cross-page checks and persistence after reload in a hidden Electron window with isolated test data (requires the installed Electron binary). This also rebuilds the web app. Use `npm run build:web` after interface changes; the static preview server must be restarted to serve the new build. Rebuild the Windows installer or portable package to update an existing executable.
 
 ## Limitations
 

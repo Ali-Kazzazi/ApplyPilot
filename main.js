@@ -1,7 +1,7 @@
 const { app, BrowserWindow, ipcMain, dialog, shell } = require("electron");
 const fs = require("fs");
 const path = require("path");
-const { merge, emptyDatabase: empty } = require("./merge");
+const { merge, valid, emptyDatabase: empty } = require("./merge");
 const windowIcon = path.join(__dirname, "assets", "icon.png");
 let pendingMerge = null;
 let win;
@@ -162,6 +162,7 @@ app.whenReady().then(() => {
     });
     if (r.canceled) return null;
     let d = JSON.parse(fs.readFileSync(r.filePaths[0], "utf8"));
+    valid(d);
     for (const k of Object.keys(empty())) if (!(k in d)) d[k] = empty()[k];
     save(d);
     return d;

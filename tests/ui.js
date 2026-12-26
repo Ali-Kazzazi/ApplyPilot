@@ -39,6 +39,12 @@ async function checkReload() {
         await new Promise(resolve => setTimeout(resolve, 10));
     }
     const data = await window.api.load();
+    if (data.sheets?.length !== 3 || data.sheets[2].cells["2,0"] !== "Helsinki" || data.sheets[1].name !== "فنلاند")
+        throw new Error("sheets did not persist after reload");
+    document.querySelector('#nav [data-page="sheets"]').click();
+    document.querySelector('[data-sheet="2"]').click();
+    if (document.querySelector('[data-cell="1,0"]').colSpan !== 2 || !document.querySelector('[data-cell="39,12"]'))
+        throw new Error("sheet dimensions or merge did not persist");
     if (document.documentElement.dataset.theme !== "cyberpunk") {
         throw new Error("theme did not persist after reload");
     }
@@ -204,6 +210,55 @@ async function runChecks(version) {
     checkbox.click();
     await waitFor(() => $(".check-item").checked && $("#content").textContent.includes("1 of 1 complete"), "checklist save failed");
     checks.push("all pages, activity history, global search and checklist save");
+
+    navigate("sheets");
+    const submitSheet = () => $(".sheet-dialog form").requestSubmit();
+    const addSheet = name => {
+        click("#sheetNew");
+        $("#sheetName").value = name;
+        submitSheet();
+    };
+    const cell = key => $('[data-cell="' + key + '"]');
+    addSheet("Study <A>");
+    const clipboard = new DataTransfer();
+    clipboard.setData("text/plain", "City\tUniversity\r\nOttawa\tuOttawa\r\n");
+    cell("0,0").dispatchEvent(new ClipboardEvent("paste", { bubbles: true, cancelable: true, clipboardData: clipboard }));
+    expect(cell("1,1").textContent === "uOttawa", "paste matrix");
+    click("#cellMerge");
+    expect(cell("0,0").rowSpan === 2 && !cell("1,1"), "merged rectangle");
+    click("#cellSplit");
+    expect(cell("1,1").textContent === "uOttawa", "unmerge restores values");
+    cell("1,0").click();
+    cell("1,1").dispatchEvent(new MouseEvent("click", { bubbles: true, shiftKey: true }));
+    click("#cellMerge");
+    addSheet("Second");
+    click("#sheetRename");
+    $("#sheetName").value = "study <a>";
+    submitSheet();
+    expect($(".sheet-error").textContent, "duplicate names rejected");
+    $("#sheetName").value = "فنلاند";
+    submitSheet();
+    cell("0,0").dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+    const editor = cell("0,0").querySelector("textarea");
+    editor.value = "Helsinki";
+    editor.dispatchEvent(new Event("input"));
+    editor.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    expect(document.activeElement === cell("1,0"), "Enter advances one row");
+    click("#sheetCombine");
+    submitSheet();
+    expect(cell("2,0").textContent === "Helsinki" && cell("1,0").colSpan === 2, "combined rows preserve merges");
+    click("#sheetRows");
+    click("#sheetCols");
+    expect(cell("39,12"), "sheet expansion");
+    addSheet("Temporary");
+    click("#sheetDelete");
+    submitSheet();
+    expect(document.querySelectorAll("[data-sheet]").length === 3, "delete sheet");
+    click('[data-sheet="0"]');
+    expect(cell("1,0").colSpan === 2 && !cell("2,0").textContent, "unchanged source sheet");
+    await waitFor(() => $("#sheetSave").textContent === "Saved", "sheet save failed");
+    expect(document.documentElement.scrollWidth <= window.innerWidth, "grid must scroll inside workspace");
+    checks.push("sheet CRUD, paste, range selection, cell merge, unmerge, sheet merge and expansion");
 
     // A real reload verifies persistence in the production IndexedDB adapter.
     sessionStorage.setItem("ui-email", email);

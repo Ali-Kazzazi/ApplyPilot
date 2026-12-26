@@ -1394,3 +1394,63 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
   .nav-heading { padding-bottom: 5px; }
   nav button { min-height: 36px; padding-block: 8px; }
 }
+
+/* Sheets */
+.sheet-empty { text-align: center; padding: 56px 18px; }
+.sheet-empty .ui-icon { width: 42px; height: 42px; color: var(--primary); margin-bottom: 12px; }
+.sheet-empty p { margin: 6px 0 20px; }
+.sheet-book { overflow: hidden; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); }
+.sheet-tools, .sheet-bottom, .sheet-size { display: flex; align-items: center; gap: 8px; }
+.sheet-tools { flex-wrap: wrap; padding: 12px 14px; border-bottom: 1px solid var(--border); }
+.sheet-tools button:disabled { opacity: .48; pointer-events: none; }
+#sheetSave { margin-left: auto; }
+#sheetSave:disabled { color: var(--success); background: transparent; opacity: 1; border-color: transparent; }
+.sheet-edit { padding: 8px 14px; }
+#sheetValue { flex: 1; min-width: 90px; padding: 6px 10px; height: 32px; resize: vertical; font-size: 13px; }
+#sheetAddress { min-width: 60px; text-align: center; font-weight: 600; color: var(--primary); font-size: 12px; }
+.sheet-scroll { overflow: auto; height: clamp(245px, calc(100dvh - 420px), 810px); scroll-padding: 32px 0 0 50px; }
+.sheet-scroll table { border-collapse: separate; border-spacing: 0; width: max-content; min-width: 100%; user-select: none; }
+.sheet-scroll :is(th,td) {
+  height: 32px; min-width: 146px; max-width: 260px; padding: 5px 9px;
+  border: 0; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
+}
+.sheet-scroll th { position: sticky; text-align: center; z-index: 2; font-weight: 600; letter-spacing: 0; font-size: 11px; }
+.sheet-scroll thead th { top: 0; }
+.sheet-scroll th:first-child { left: 0; min-width: 50px; }
+.sheet-scroll thead th:first-child { z-index: 3; }
+.sheet-scroll td { position: relative; cursor: cell; white-space: pre-wrap; text-align: start; font-size: 13px; }
+.sheet-scroll td[aria-selected] { background: var(--primary-soft); }
+.sheet-scroll td[tabindex="0"] { outline: 2px solid var(--primary); outline-offset: -2px; }
+.sheet-scroll td[colspan] { background-image: linear-gradient(135deg, var(--primary) 6px, transparent 6px); }
+.sheet-scroll td textarea {
+  position: absolute; inset: 0; padding: 5px 8px; border: 2px solid var(--primary); border-radius: 0;
+  width: 100%; height: 100%; min-height: 32px; resize: none; box-shadow: none; z-index: 1;
+}
+.sheet-bottom { justify-content: space-between; border-top: 1px solid var(--border); background: var(--surface-hover); }
+.sheet-tabs { display: flex; position: relative; overflow-x: auto; scrollbar-width: thin; }
+.sheet-tabs button {
+  background: transparent; border: 0; border-right: 1px solid var(--border); padding: 12px 18px;
+  color: var(--muted); font-weight: 600; font-size: 12px; max-width: 230px; flex-shrink: 0;
+  text-overflow: ellipsis; white-space: nowrap; overflow: hidden;
+}
+.sheet-tabs button:hover { color: var(--primary); }
+.sheet-tabs button[aria-pressed=true] { color: var(--primary); background: var(--surface); box-shadow: inset 0 -3px var(--primary); }
+.sheet-size { flex-shrink: 0; padding-right: 14px; gap: 12px; }
+.sheet-hint { margin: 10px 0; }
+.sheet-dialog { width: min(440px, calc(100% - 24px)); }
+.sheet-dialog .modalbody { display: grid; gap: 15px; overflow-wrap: anywhere; }
+.sheet-dialog label { display: flex; gap: 6px; align-items: center; }
+.sheet-dialog .modalbody > label { flex-direction: column; align-items: stretch; }
+.sheet-dialog fieldset { border-radius: 8px; border: 1px solid var(--border); max-height: 200px; overflow: auto; min-width: 0; }
+.sheet-dialog fieldset label { padding: 4px; cursor: pointer; }
+.sheet-dialog input[type=checkbox] { width: auto; flex-shrink: 0; accent-color: var(--primary); }
+.sheet-error { color: var(--danger); }
+.sheet-error:empty { display: none; }
+@media (max-width: 600px) {
+  .sheet-tools { gap: 6px; padding: 8px; }
+  .sheet-tools .btn.sm { padding: 5px 7px; }
+  #sheetValue { flex-basis: calc(100% - 78px); }
+  .sheet-scroll { height: 48dvh; }
+  .sheet-bottom { flex-wrap: wrap; }
+  .sheet-size { margin: 0 0 6px auto; }
+}

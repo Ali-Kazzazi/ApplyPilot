@@ -203,6 +203,7 @@ async function persist() {
     }
 }
 const iconPaths = {
+    sheets: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14.5h18M9 9v11m6-11v11"/>',
     dashboard: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
     universities: '<path d="m3 9 9-6 9 6H3Zm2 0v10m7-10v10m7-10v10M3 21h18"/>',
     professors: '<circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3m1-16a3 3 0 0 1 0 6m5 10v-3a6 6 0 0 0-3-5"/>',
@@ -228,12 +229,12 @@ function icon(name) {
 let agendaView = "upcoming";
 function initNav() {
     const names = {
-        dashboard: "Overview", calendar: "Calendar", pipeline: "Application pipeline",
+        dashboard: "Overview", calendar: "Calendar", pipeline: "Application pipeline", sheets: "Sheets",
         comparison: "Compare universities", analytics: "Analytics", checklists: "Checklists",
         documents: "Documents", correspondence: "Email history", history: "Activity history",
     };
     const groups = [
-        ["WORKSPACE", ["dashboard", "calendar", "tasks"]],
+        ["WORKSPACE", ["dashboard", "calendar", "tasks", "sheets"]],
         ["YOUR APPLICATIONS", ["universities", "professors", "positions", "pipeline", "comparison"]],
         ["PREPARATION & INSIGHTS", ["letters", "correspondence", "documents", "checklists", "history", "analytics"]],
     ];
@@ -257,6 +258,7 @@ function setPage(p) {
 function render() {
     initNav();
     let titles = {
+        sheets: ["Sheets", "Organize your data in tables and combine sheets without changing the originals."],
         dashboard: [
             "Your next chapter.",
             "Every opportunity, conversation and deadline. One clear view.",
@@ -284,6 +286,7 @@ function render() {
     $("#breadcrumb").textContent = "WORKSPACE / " + t[0].toUpperCase();
     document.title = `${page === "dashboard" ? "Overview" : t[0]} · ApplyPilot`;
     $("#content").innerHTML =
+        page === "sheets" ? '<section id="sheets" aria-label="Sheets"></section>' :
         page === "search" ? searchResults() : page === "history"
             ? activityHistory()
             : page === "dashboard"
@@ -977,6 +980,9 @@ document.addEventListener("click", async (event) => {
     }
 });
 function attachActions() {
+    if (page === "sheets") ApplyPilotSheetView.mount($("#sheets"), db, {
+        esc, uid, toast, persist, icon, activateDialog, closeModal,
+    });
     document.querySelectorAll("[data-agenda]").forEach(button => {
         button.onclick = () => {
             agendaView = button.dataset.agenda;

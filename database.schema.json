@@ -71,6 +71,34 @@
         "$ref": "#/$defs/checklistItems"
       }
     },
+    "sheets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "rows", "cols", "cells", "merges"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "rows": { "type": "integer", "minimum": 1, "maximum": 10000 },
+          "cols": { "type": "integer", "minimum": 1, "maximum": 256 },
+          "cells": {
+            "description": "Zero-based row,column keys. At most 50000 cells in the grid.",
+            "type": "object",
+            "patternProperties": { "^(0|[1-9][0-9]*),(0|[1-9][0-9]*)$": { "type": "string" } },
+            "additionalProperties": false
+          },
+          "merges": {
+            "description": "Non-overlapping inclusive rectangles [top, left, bottom, right].",
+            "type": "array",
+            "items": {
+              "type": "array", "minItems": 4, "maxItems": 4,
+              "items": { "type": "integer", "minimum": 0 }
+            }
+          }
+        }
+      }
+    },
     "settings": {
       "type": "object",
       "additionalProperties": false,
